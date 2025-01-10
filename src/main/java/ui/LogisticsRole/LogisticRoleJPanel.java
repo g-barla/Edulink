@@ -4,18 +4,56 @@
  */
 package ui.LogisticsRole;
 
+import Business.EcoSystem;
+import Business.WorkQueue.WorkRequest;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
+
 /**
  *
  * @author geetika
  */
 public class LogisticRoleJPanel extends javax.swing.JPanel {
+    private EcoSystem system;
+
 
     /**
      * Creates new form LogisticRoleJPanel
      */
-    public LogisticRoleJPanel() {
+    public LogisticRoleJPanel(EcoSystem system) {
         initComponents();
+        this.system = system;
+        populateResourceRequestsTable();
     }
+
+
+    private void populateResourceRequestsTable() {
+        DefaultTableModel model = (DefaultTableModel) jTable1.getModel();
+        model.setRowCount(0);
+
+        for (WorkRequest request : system.getWorkQueue().getWorkRequestList()) {
+            if (request.getType().equals("Resource Request") && request.getStatus().equals("In Progress")) {
+                Object[] row = new Object[4];
+                row[0] = request.getName(); // Title
+                row[1] = request.getDescription(); // Description
+                row[2] = request.getStatus(); // Status
+                row[3] = request.getStatus().equals("Completed");
+                model.addRow(row);
+            }
+        }
+    }
+
+
+
+
+    
+    
+    
+    
+    
+    
+    
+    
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -36,18 +74,31 @@ public class LogisticRoleJPanel extends javax.swing.JPanel {
 
         jTable1.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
-                {null, null, null},
-                {null, null, null},
-                {null, null, null},
-                {null, null, null}
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null}
             },
             new String [] {
-                "Title", "Description", "Status"
+                "Title", "Description", "Status", "Completed"
             }
-        ));
+        ) {
+            Class[] types = new Class [] {
+                java.lang.Object.class, java.lang.Object.class, java.lang.Object.class, java.lang.Boolean.class
+            };
+
+            public Class getColumnClass(int columnIndex) {
+                return types [columnIndex];
+            }
+        });
         jScrollPane1.setViewportView(jTable1);
 
         jButton1.setText("Deliver Request");
+        jButton1.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton1ActionPerformed(evt);
+            }
+        });
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
         this.setLayout(layout);
@@ -79,6 +130,33 @@ public class LogisticRoleJPanel extends javax.swing.JPanel {
                 .addContainerGap(147, Short.MAX_VALUE))
         );
     }// </editor-fold>//GEN-END:initComponents
+
+    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
+        int selectedRow = jTable1.getSelectedRow();
+        if (selectedRow < 0) {
+            JOptionPane.showMessageDialog(this, "Please select a request to mark as completed.", "Warning", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        DefaultTableModel model = (DefaultTableModel) jTable1.getModel();
+        String requestTitle = (String) model.getValueAt(selectedRow, 0);
+
+        WorkRequest selectedRequest = null;
+        for (WorkRequest request : system.getWorkQueue().getWorkRequestList()) {
+            if (request.getName().equals(requestTitle) && request.getType().equals("Resource Request")) {
+                selectedRequest = request;
+                break;
+            }
+        }
+
+        if (selectedRequest != null) {
+            selectedRequest.setStatus("Completed");
+            JOptionPane.showMessageDialog(this, "Request marked as completed.", "Success", JOptionPane.INFORMATION_MESSAGE);
+            populateResourceRequestsTable();
+        } else {
+            JOptionPane.showMessageDialog(this, "Unable to find the selected request.", "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }//GEN-LAST:event_jButton1ActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

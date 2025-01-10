@@ -9,6 +9,7 @@ import Business.Enterprise.Enterprise;
 import Business.Organization.Organization;
 import Business.UserAccount.UserAccount;
 import javax.swing.JPanel;
+import ui.LogisticsRole.LogisticRoleJPanel;
 
 public class LogisticsRole extends Role {
 
@@ -23,7 +24,9 @@ public class LogisticsRole extends Role {
     }
     
         public JPanel createWorkArea(JPanel userProcessContainer, UserAccount account, Organization organization, Enterprise enterprise, EcoSystem business) {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+        LogisticRoleJPanel LogisticRoleJPanel = new LogisticRoleJPanel(business);
+        userProcessContainer.add("LogisticRoleJPanel", LogisticRoleJPanel);
+        return LogisticRoleJPanel;
     }
 }
 

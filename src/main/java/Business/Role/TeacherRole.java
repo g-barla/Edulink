@@ -8,14 +8,14 @@ import Business.EcoSystem;
 import Business.Enterprise.Enterprise;
 import Business.Organization.Organization;
 import Business.UserAccount.UserAccount;
+import ui.LogisticsRole.LogisticRoleJPanel;
+import ui.TeacherRole.TeacherWorkAreaJPanel;
+
 import javax.swing.JPanel;
 
 public class TeacherRole extends Role {
 
-    @Override
-    public String toString() {
-        return RoleType.Teacher.getValue();
-    }
+    
 
     @Override
     public void performDuties() {
@@ -24,7 +24,11 @@ public class TeacherRole extends Role {
     
     
         public JPanel createWorkArea(JPanel userProcessContainer, UserAccount account, Organization organization, Enterprise enterprise, EcoSystem business) {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+        TeacherWorkAreaJPanel TeacherWorkAreaJPanel = new TeacherWorkAreaJPanel(account);
+        userProcessContainer.add("TeacherWorkAreaJPanel", TeacherWorkAreaJPanel);
+        return TeacherWorkAreaJPanel;
+            
+        
     }
 }
 

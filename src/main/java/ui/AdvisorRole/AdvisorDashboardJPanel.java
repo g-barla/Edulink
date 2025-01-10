@@ -4,18 +4,91 @@
  */
 package ui.AdvisorRole;
 
+import javax.swing.JPanel;
+
+import Business.EcoSystem;
+import Business.Enterprise.Enterprise;
+import Business.Organization.Organization;
+import Business.UserAccount.UserAccount;
+import Business.WorkQueue.WorkRequest;
+import java.awt.CardLayout;
+
 /**
  *
  * @author keerthiareddy
  */
 public class AdvisorDashboardJPanel extends javax.swing.JPanel {
 
+    private JPanel userProcessContainer;
+    private EcoSystem system;
+   
+    private UserAccount currentAdvisor;
+
+    private String studentNamesString;
+    
+
+
     /**
      * Creates new form AdvisorDashboardJPanel
      */
-    public AdvisorDashboardJPanel() {
+    public AdvisorDashboardJPanel(JPanel userProcessContainer, EcoSystem system , UserAccount account) {
         initComponents();
+
+
+        this.userProcessContainer = userProcessContainer;
+
+        this.system = system;
+
+        currentAdvisor = account;
+        
+     
+
+
+        updateDashboard();
     }
+
+
+    private void updateDashboard() {
+    int pendingCount = 0;
+    int upcomingSessions = 0;
+
+    // Get the current advisor's account
+    
+
+    for (UserAccount student : system.getUserAccountDirectory().getUserAccountList()) {
+        // Check if the student is assigned to the current advisor
+        if (student.getAssignedAdvisor() != null && student.getAssignedAdvisor().equals(currentAdvisor)) {
+            for (WorkRequest request : student.getWorkQueue().getWorkRequestList()) {
+                if (request.getType().equals("Class Request")) {
+                    if (request.getStatus().equals("Pending")) {
+                        pendingCount++;
+                    } else if (request.getStatus().equals("In Progress")) {
+                        upcomingSessions++;
+                    }
+                }
+            }
+        }
+    }
+
+
+    StringBuilder studentNames = new StringBuilder();
+
+    for (UserAccount student : system.getUserAccountDirectory().getUserAccountList()) {
+        if (student.getAssignedAdvisor() != null && student.getAssignedAdvisor().equals(currentAdvisor)) {
+            studentNames.append(student.getUsername()).append(", ");
+        }
+    }
+
+    // Remove the trailing comma and space if there are any student names
+    if (studentNames.length() > 0) {
+        studentNames.setLength(studentNames.length() - 2);
+    }
+
+    studentNamesString = studentNames.toString();
+    
+    PendingRequestsTxt.setText(String.valueOf(pendingCount));
+    UpcomingSessionsTxt.setText(String.valueOf(upcomingSessions));
+}
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -29,9 +102,9 @@ public class AdvisorDashboardJPanel extends javax.swing.JPanel {
         jLabel1 = new javax.swing.JLabel();
         jLabel2 = new javax.swing.JLabel();
         jLabel3 = new javax.swing.JLabel();
-        textArea1 = new java.awt.TextArea();
-        textArea2 = new java.awt.TextArea();
         jButton1 = new javax.swing.JButton();
+        UpcomingSessionsTxt = new javax.swing.JTextField();
+        PendingRequestsTxt = new javax.swing.JTextField();
         jButton2 = new javax.swing.JButton();
 
         jLabel1.setFont(new java.awt.Font("Helvetica Neue", 1, 15)); // NOI18N
@@ -48,7 +121,7 @@ public class AdvisorDashboardJPanel extends javax.swing.JPanel {
             }
         });
 
-        jButton2.setText("View Progress Reports");
+        jButton2.setText("Add Recommendation");
         jButton2.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jButton2ActionPerformed(evt);
@@ -62,62 +135,70 @@ public class AdvisorDashboardJPanel extends javax.swing.JPanel {
             .addGroup(layout.createSequentialGroup()
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(layout.createSequentialGroup()
-                        .addGap(129, 129, 129)
-                        .addComponent(jLabel1))
-                    .addGroup(layout.createSequentialGroup()
-                        .addGap(60, 60, 60)
+                        .addGap(86, 86, 86)
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
                             .addComponent(jLabel3)
                             .addComponent(jLabel2))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                            .addComponent(textArea2, javax.swing.GroupLayout.PREFERRED_SIZE, 134, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(textArea1, javax.swing.GroupLayout.PREFERRED_SIZE, 134, javax.swing.GroupLayout.PREFERRED_SIZE))))
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                        .addGap(70, 70, 70)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(PendingRequestsTxt, javax.swing.GroupLayout.PREFERRED_SIZE, 226, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(UpcomingSessionsTxt, javax.swing.GroupLayout.PREFERRED_SIZE, 224, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                    .addGroup(layout.createSequentialGroup()
+                        .addGap(235, 235, 235)
+                        .addComponent(jLabel1)))
+                .addContainerGap(313, Short.MAX_VALUE))
             .addGroup(layout.createSequentialGroup()
-                .addGap(21, 21, 21)
+                .addGap(135, 135, 135)
                 .addComponent(jButton1, javax.swing.GroupLayout.PREFERRED_SIZE, 175, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 37, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addComponent(jButton2)
-                .addGap(27, 27, 27))
+                .addGap(133, 133, 133))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addGap(18, 18, 18)
+                .addGap(42, 42, 42)
                 .addComponent(jLabel1)
-                .addGap(53, 53, 53)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                    .addComponent(textArea1, javax.swing.GroupLayout.PREFERRED_SIZE, 17, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jLabel2))
-                .addGap(26, 26, 26)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(textArea2, javax.swing.GroupLayout.PREFERRED_SIZE, 17, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jLabel3))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 69, Short.MAX_VALUE)
+                .addGap(37, 37, 37)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel2)
+                    .addComponent(UpcomingSessionsTxt, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 77, Short.MAX_VALUE)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel3)
+                    .addComponent(PendingRequestsTxt, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(54, 54, 54)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jButton1)
                     .addComponent(jButton2))
-                .addGap(58, 58, 58))
+                .addGap(74, 74, 74))
         );
     }// </editor-fold>//GEN-END:initComponents
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
         // TODO add your handling code here:
+    StudentRequestsJPanel panel = new StudentRequestsJPanel(userProcessContainer, system, currentAdvisor);
+    userProcessContainer.add("StudentRequestsJPanel", panel);
+    CardLayout layout = (CardLayout) userProcessContainer.getLayout();
+    layout.next(userProcessContainer);
     }//GEN-LAST:event_jButton1ActionPerformed
 
     private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
-        // TODO add your handling code here:
+    StudentFeedbackDialogJPanel  panel = new StudentFeedbackDialogJPanel(userProcessContainer, system, currentAdvisor);
+    userProcessContainer.add("StudentFeedbackDialogJPanel", panel);
+    CardLayout layout = (CardLayout) userProcessContainer.getLayout();
+    layout.next(userProcessContainer);
+    
     }//GEN-LAST:event_jButton2ActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JTextField PendingRequestsTxt;
+    private javax.swing.JTextField UpcomingSessionsTxt;
     private javax.swing.JButton jButton1;
     private javax.swing.JButton jButton2;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
-    private java.awt.TextArea textArea1;
-    private java.awt.TextArea textArea2;
     // End of variables declaration//GEN-END:variables
 }

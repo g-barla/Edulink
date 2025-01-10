@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package Business.Organization;
 
 import Business.Role.Role;
@@ -12,13 +8,17 @@ public class LogisticsOrganization extends Organization {
     private String location;
     private String contactInfo;
     private String missionStatement;
-    
 
     public LogisticsOrganization(String name, String location, String contactInfo, String missionStatement) {
-        super(name, Type.Logistics);
+        super(name, Type.Logistics); // Ensure parent constructor is called
         this.location = location;
         this.contactInfo = contactInfo;
         this.missionStatement = missionStatement;
+
+        // Debug initialization
+        if (getUserAccountDirectory() == null) {
+            System.out.println("Error: UserAccountDirectory not initialized in LogisticsOrganization");
+        }
     }
 
     @Override
@@ -51,9 +51,4 @@ public class LogisticsOrganization extends Organization {
     public void setMissionStatement(String missionStatement) {
         this.missionStatement = missionStatement;
     }
-    
-    
 }
-
-
-

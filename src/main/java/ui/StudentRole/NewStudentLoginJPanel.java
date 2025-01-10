@@ -10,6 +10,7 @@ import javax.swing.JPanel;
 import Business.EcoSystem;
 import Business.EmailUtil;
 import Business.Role.StudentRole;
+import Business.Role.ParentRole;
 import Business.UserAccount.UserAccount;
 import ui.MainJFrame;
 
@@ -274,91 +275,191 @@ public class NewStudentLoginJPanel extends javax.swing.JPanel {
     }// </editor-fold>//GEN-END:initComponents
 
     private void signupBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_signupBtnActionPerformed
-        int age;
-        // TODO add your handling code here:
-        String name = nametxt.getText();
-        String highestEducation = highesteducationtxt.getText();
-        String currentOrganisation = currentOrganisationtxt.getText();
-        String location = locationtxt.getText();
-        
-        String email = emailtxt.getText();
-        String parentEmail = parentemailtxt.getText();
-        String username = usernametxt.getText();
-        String password = new String(passwordtxt.getPassword());
+       int age;
+       // TODO add your handling code here:
+       String name = nametxt.getText();
+       String highestEducation = highesteducationtxt.getText();
+       String currentOrganisation = currentOrganisationtxt.getText();
+       String location = locationtxt.getText();
+       
+       String email = emailtxt.getText();
+       String parentEmail = parentemailtxt.getText();
+       String username = usernametxt.getText();
+       String password = new String(passwordtxt.getPassword());
 
-        // Check if the username is unique
-        if (system.getUserAccountDirectory().getUserAccountList().stream()
-            .anyMatch(account -> account.getUsername().equals(username))) {
-        JOptionPane.showMessageDialog(this, "Username already exists. Please choose another.", "Error", JOptionPane.ERROR_MESSAGE);
-        return;
-        }
+       // Check if the username is unique
+       if (system.getUserAccountDirectory().getUserAccountList().stream()
+           .anyMatch(account -> account.getUsername().equals(username))) {
+       JOptionPane.showMessageDialog(this, "Username already exists. Please choose another.", "Error", JOptionPane.ERROR_MESSAGE);
+       return;
+       }
 
-        // validate the input fields, if age is less than 18 then parent email is mandatory and except highest education and current organisation all other fields are mandatory
+       // validate the input fields, if age is less than 18 then parent email is mandatory and except highest education and current organisation all other fields are mandatory
 
-        if (name.isEmpty() || location.isEmpty() || email.isEmpty() || username.isEmpty() || password.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Please fill in all the mandatory fields.", "Error", JOptionPane.ERROR_MESSAGE);
-            return;
-        }
+       if (name.isEmpty() || location.isEmpty() || email.isEmpty() || username.isEmpty() || password.isEmpty()) {
+           JOptionPane.showMessageDialog(this, "Please fill in all the mandatory fields.", "Error", JOptionPane.ERROR_MESSAGE);
+           return;
+       }
 
-        // validate email format
-        if (!email.contains("@") || !email.contains(".")) {
-            JOptionPane.showMessageDialog(this, "Please enter a valid email address.", "Error", JOptionPane.ERROR_MESSAGE);
-            return;
-        }
+       // validate email format
+       if (!email.contains("@") || !email.contains(".")) {
+           JOptionPane.showMessageDialog(this, "Please enter a valid email address.", "Error", JOptionPane.ERROR_MESSAGE);
+           return;
+       }
 
-        
-        try {
-            age = Integer.parseInt(agetxt.getText());
-            if (age < 18 && (parentEmail.isEmpty() || !parentEmail.contains("@") || !parentEmail.contains("."))) {
-                JOptionPane.showMessageDialog(this, "Please enter a valid parent email, as the student is under 18.", "Error", JOptionPane.ERROR_MESSAGE);
-                return;
-            }
-        } catch (NumberFormatException e) {
-            JOptionPane.showMessageDialog(this, "Please enter a valid age.", "Error", JOptionPane.ERROR_MESSAGE);
-            return;
-        }
+       
+       try {
+           age = Integer.parseInt(agetxt.getText());
+           if (age < 18 && (parentEmail.isEmpty() || !parentEmail.contains("@") || !parentEmail.contains("."))) {
+               JOptionPane.showMessageDialog(this, "Please enter a valid parent email, as the student is under 18.", "Error", JOptionPane.ERROR_MESSAGE);
+               return;
+           }
+       } catch (NumberFormatException e) {
+           JOptionPane.showMessageDialog(this, "Please enter a valid age.", "Error", JOptionPane.ERROR_MESSAGE);
+           return;
+       }
 
-        // Create a new UserAccount
-        UserAccount newStudentAccount = new UserAccount(username, password, new StudentRole(),name, highestEducation, currentOrganisation, location, age, email, parentEmail);
+       // Create a new UserAccount
+       UserAccount newStudentAccount = new UserAccount(username, password, new StudentRole(),name, highestEducation, currentOrganisation, location, age, email, parentEmail);
 
-        // Add the new account to the UserAccountDirectory
-        system.getUserAccountDirectory().addUserAccount(newStudentAccount);
+       // Add the new account to the UserAccountDirectory
+       system.getUserAccountDirectory().addUserAccount(newStudentAccount);
 
-        // Send email to student and parent
-        String subject = "Welcome to EduLink";
-        String body = "Dear " + name + ",\n\nYour account has been successfully created on EduLink.\nUsername: " + username + "\n\nBest Regards,\nEduLink Team";
-        EmailUtil.sendEmail(email, subject, body);
-        if (!parentEmail.isEmpty()) {
-            EmailUtil.sendEmail(parentEmail, subject, "Dear Parent,\n\nAn account has been created for " + name + " on EduLink.\n\nBest Regards,\nEduLink Team");
-        }   
+       // Send email to student and parent
+       String subject = "Welcome to EduLink";
+       String body = "Dear " + name + ",\n\nYour account has been successfully created on EduLink.\nUsername: " + username + "\n\nBest Regards,\nEduLink Team";
+       EmailUtil.sendEmail(email, subject, body);
+       if (!parentEmail.isEmpty()) {
+           EmailUtil.sendEmail(parentEmail, subject, "Dear Parent,\n\nAn account has been created for " + name + " on EduLink.\n\nBest Regards,\nEduLink Team");
+       }   
 
-        // Show success message
-        JOptionPane.showMessageDialog(this, "Account created successfully! You can now log in.", "Success", JOptionPane.INFORMATION_MESSAGE);
+       // Show success message
+       JOptionPane.showMessageDialog(this, "Account created successfully! You can now log in.", "Success", JOptionPane.INFORMATION_MESSAGE);
 
-        // print the user directory
+       // print the user directory
 
-        for (UserAccount ua : system.getUserAccountDirectory().getUserAccountList()) {
-            System.out.println(ua.getUsername());
-        }
+       for (UserAccount ua : system.getUserAccountDirectory().getUserAccountList()) {
+           System.out.println(ua.getUsername());
+       }
 
-        // Clear the form fields
-        nametxt.setText("");
-        highesteducationtxt.setText("");
-        currentOrganisationtxt.setText("");
-        locationtxt.setText("");
-        agetxt.setText("");
-        emailtxt.setText("");
-        parentemailtxt.setText("");
-        usernametxt.setText("");
-        passwordtxt.setText("");
+       // Clear the form fields
+       nametxt.setText("");
+       highesteducationtxt.setText("");
+       currentOrganisationtxt.setText("");
+       locationtxt.setText("");
+       agetxt.setText("");
+       emailtxt.setText("");
+       parentemailtxt.setText("");
+       usernametxt.setText("");
+       passwordtxt.setText("");
 
-        // Display a success message
-        System.out.println("Student account created successfully!");
+       // Display a success message
+       System.out.println("Student account created successfully!");
 
-        // go to the previous screen in card layout with is just the MainJFrame
-        userProcessContainer.remove(this);
-        userProcessContainer.add("MainJFrame", new MainJFrame());
-        ((java.awt.CardLayout) userProcessContainer.getLayout()).previous(userProcessContainer);
+       // go to the previous screen in card layout with is just the MainJFrame
+       userProcessContainer.remove(this);
+       userProcessContainer.add("MainJFrame", new MainJFrame());
+       ((java.awt.CardLayout) userProcessContainer.getLayout()).previous(userProcessContainer);
+
+//           int age;
+// // TODO add your handling code here:
+// String name = nametxt.getText();
+// String highestEducation = highesteducationtxt.getText();
+// String currentOrganisation = currentOrganisationtxt.getText();
+// String location = locationtxt.getText();
+
+// String email = emailtxt.getText();
+// String parentEmail = parentemailtxt.getText();
+// String username = usernametxt.getText();
+// String password = new String(passwordtxt.getPassword());
+
+// // Check if the username is unique
+// if (system.getUserAccountDirectory().getUserAccountList().stream()
+//     .anyMatch(account -> account.getUsername().equals(username))) {
+//     JOptionPane.showMessageDialog(this, "Username already exists. Please choose another.", "Error", JOptionPane.ERROR_MESSAGE);
+//     return;
+// }
+
+// // Validate the input fields
+// if (name.isEmpty() || location.isEmpty() || email.isEmpty() || username.isEmpty() || password.isEmpty()) {
+//     JOptionPane.showMessageDialog(this, "Please fill in all the mandatory fields.", "Error", JOptionPane.ERROR_MESSAGE);
+//     return;
+// }
+
+// // Validate email format
+// if (!email.contains("@") || !email.contains(".")) {
+//     JOptionPane.showMessageDialog(this, "Please enter a valid email address.", "Error", JOptionPane.ERROR_MESSAGE);
+//     return;
+// }
+
+// try {
+//     age = Integer.parseInt(agetxt.getText());
+//     if (age < 18) {
+//         if (parentEmail.isEmpty() || !parentEmail.contains("@") || !parentEmail.contains(".")) {
+//             JOptionPane.showMessageDialog(this, "Please enter a valid parent email, as the student is under 18.", "Error", JOptionPane.ERROR_MESSAGE);
+//             return;
+//         }
+//         // Check if parent's email is already used as a username
+//         if (system.getUserAccountDirectory().getUserAccountList().stream()
+//             .anyMatch(account -> account.getUsername().equals(parentEmail))) {
+//             JOptionPane.showMessageDialog(this, "Parent's email is already used as a username. Please provide another email.", "Error", JOptionPane.ERROR_MESSAGE);
+//             return;
+//         }
+//     }
+// } catch (NumberFormatException e) {
+//     JOptionPane.showMessageDialog(this, "Please enter a valid age.", "Error", JOptionPane.ERROR_MESSAGE);
+//     return;
+// }
+
+// // Create a new UserAccount for the student
+// UserAccount newStudentAccount = new UserAccount(username, password, new StudentRole(), name, highestEducation, currentOrganisation, location, age, email, parentEmail);
+
+// // Add the student account to the UserAccountDirectory
+// system.getUserAccountDirectory().addUserAccount(newStudentAccount);
+
+// // If the student is under 18, create a parent account
+// if (age < 18) {
+//     String parentPassword = username; // Parent's password is set to the student's username
+//     UserAccount parentAccount = new UserAccount(parentEmail, parentPassword, new ParentRole(), "Parent of " + name, "", "", location, 0, parentEmail, "");
+//     system.getUserAccountDirectory().addUserAccount(parentAccount);
+
+//     // Send email to the parent
+//     String parentSubject = "Welcome to EduLink - Parent Account Created";
+//     String parentBody = "Dear Parent,\n\nAn account has been created for you on EduLink to monitor " + name + "'s activities.\nUsername: " + parentEmail + "\nPassword: " + parentPassword + "\n\nBest Regards,\nEduLink Team";
+//     EmailUtil.sendEmail(parentEmail, parentSubject, parentBody);
+// }
+
+// // Send email to the student
+// String subject = "Welcome to EduLink";
+// String body = "Dear " + name + ",\n\nYour account has been successfully created on EduLink.\nUsername: " + username + "\n\nBest Regards,\nEduLink Team";
+// EmailUtil.sendEmail(email, subject, body);
+
+// // Show success message
+// JOptionPane.showMessageDialog(this, "Account created successfully! You can now log in.", "Success", JOptionPane.INFORMATION_MESSAGE);
+
+// // Debug: Print all usernames
+// for (UserAccount ua : system.getUserAccountDirectory().getUserAccountList()) {
+//     System.out.println(ua.getUsername());
+// }
+
+// // Clear the form fields
+// nametxt.setText("");
+// highesteducationtxt.setText("");
+// currentOrganisationtxt.setText("");
+// locationtxt.setText("");
+// agetxt.setText("");
+// emailtxt.setText("");
+// parentemailtxt.setText("");
+// usernametxt.setText("");
+// passwordtxt.setText("");
+
+// // Display a success message
+// System.out.println("Student and parent accounts created successfully!");
+
+// // Go to the previous screen in card layout (MainJFrame)
+// userProcessContainer.remove(this);
+// userProcessContainer.add("MainJFrame", new MainJFrame());
+// ((java.awt.CardLayout) userProcessContainer.getLayout()).previous(userProcessContainer);
 
     }//GEN-LAST:event_signupBtnActionPerformed
 

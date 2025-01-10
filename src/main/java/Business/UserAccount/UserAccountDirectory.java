@@ -57,4 +57,37 @@ public class UserAccountDirectory {
     public void addUserAccount(UserAccount userAccount) {
         userAccountList.add(userAccount);
     }
+
+    public ArrayList<UserAccount> getTeachers() {
+        ArrayList<UserAccount> teachers = new ArrayList<>();
+        for (UserAccount userAccount : userAccountList) {
+            if (userAccount.isTeacher()) {
+                teachers.add(userAccount);
+            }
+        }
+        return teachers;
+    }
+
+    public UserAccount getUserAccountByUsername (String username) {
+        for (UserAccount ua : userAccountList) {
+            if (ua.getUsername().equals(username)) {
+                return ua;
+            }
+        }
+        return null;
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 }

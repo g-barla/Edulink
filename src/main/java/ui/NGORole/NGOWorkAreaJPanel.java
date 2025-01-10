@@ -93,6 +93,11 @@ public class NGOWorkAreaJPanel extends javax.swing.JPanel {
 
         jButton4.setBackground(new java.awt.Color(246, 255, 248));
         jButton4.setText("Asign an Advisor");
+        jButton4.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton4ActionPerformed(evt);
+            }
+        });
 
         jLabel2.setFont(new java.awt.Font("Sathu", 1, 12)); // NOI18N
         jLabel2.setText("Your workday looks like :");
@@ -230,6 +235,14 @@ public class NGOWorkAreaJPanel extends javax.swing.JPanel {
     CardLayout layout = (CardLayout) userProcessContainer.getLayout();
     layout.next(userProcessContainer);
     }//GEN-LAST:event_jButton2ActionPerformed
+
+    private void jButton4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton4ActionPerformed
+    AssignAnAdvisorJPanel   assignAnAdvisorJPanel = new AssignAnAdvisorJPanel(userProcessContainer, business);
+    userProcessContainer.add("AssignAnAdvisorJPanel", assignAnAdvisorJPanel);
+    CardLayout layout = (CardLayout) userProcessContainer.getLayout();
+    layout.next(userProcessContainer);
+     
+    }//GEN-LAST:event_jButton4ActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

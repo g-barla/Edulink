@@ -59,10 +59,33 @@ public class ConfigureEduLink {
         Employee sysAdmin = edTechEnterprise.getEmployeeDirectory().createEmployee("System Admin");
         edTechEnterprise.getUserAccountDirectory().createUserAccount("sysadmin", "sysadmin", sysAdmin, new SystemAdminRole());
 
+
+
+
+        // craete a corporate employee 
+        Employee corporateEmployee = corporateDirectory.getOrganizations().get(0).getEmployeeDirectory().createEmployee("Corporate Employee");
+        corporateDirectory.getOrganizations().get(0).getUserAccountDirectory().createUserAccount("corporate", "corporate", corporateEmployee, new CorporateRole());
+
+
+
+
+
+
+
+
+
         // Add Teachers to EdTech and create admin user
         SchoolOrganization schoolOrg = (SchoolOrganization) edTechDirectory.getOrganizations().get(0);
-        Employee teacher = schoolOrg.getEmployeeDirectory().createEmployee("Teacher John");
-        schoolOrg.getUserAccountDirectory().createUserAccount("teacher", "123", teacher, new TeacherRole());
+
+// Create Employee and UserAccount for the teacher
+
+
+// Create Employee and UserAccount for the teacher
+Employee teacher = schoolOrg.getEmployeeDirectory().createEmployee("Teacher John");
+UserAccount teacherAccount = schoolOrg.getUserAccountDirectory().createUserAccount("teacher", "123", teacher, new TeacherRole());
+
+// Add the teacher's UserAccount to the EcoSystem's UserAccountDirectory
+system.getUserAccountDirectory().addUserAccount(teacherAccount);
 
         // Create a Student Employee and UserAccount
         Employee student = schoolOrg.getEmployeeDirectory().createEmployee("Student");
@@ -87,10 +110,28 @@ public class ConfigureEduLink {
         Employee donor = ngoOrg1.getEmployeeDirectory().createEmployee("Donor Mike");
         ngoOrg1.getUserAccountDirectory().createUserAccount("donor1", "123", donor, new DonorRole());
 
+        // Add Students
+Employee student1 = schoolOrg.getEmployeeDirectory().createEmployee("Student Alice");
+UserAccount studentAccount1 = system.getUserAccountDirectory().createUserAccount("student1", "pass123", student1, new StudentRole());
+schoolOrg.getUserAccountDirectory().addUserAccount(studentAccount1);
+
+Employee student2 = schoolOrg.getEmployeeDirectory().createEmployee("Student Bob");
+UserAccount studentAccount2 = system.getUserAccountDirectory().createUserAccount("student2", "pass123", student2, new StudentRole());
+schoolOrg.getUserAccountDirectory().addUserAccount(studentAccount2);
+
+// Add Advisors
+Employee advisor1 = ngoOrg1.getEmployeeDirectory().createEmployee("Advisor John");
+UserAccount advisorAccount1 = system.getUserAccountDirectory().createUserAccount("advisor1", "123", advisor1, new AdvisorRole());
+ngoOrg1.getUserAccountDirectory().addUserAccount(advisorAccount1);
+
+Employee advisor2 = ngoOrg1.getEmployeeDirectory().createEmployee("Advisor Mary");
+UserAccount advisorAccount2 = system.getUserAccountDirectory().createUserAccount("advisor2", "pass123", advisor2, new AdvisorRole());
+ngoOrg1.getUserAccountDirectory().addUserAccount(advisorAccount2);
+
         // Add Logistics Manager and create admin user
         LogisticsOrganization logisticsOrg = (LogisticsOrganization) logisticsDirectory.getOrganizations().get(0);
         Employee logisticsManager = logisticsOrg.getEmployeeDirectory().createEmployee("Logistics Manager Mark");
-        logisticsOrg.getUserAccountDirectory().createUserAccount("logisticsManager", "password", logisticsManager, new LogisticsRole());
+        logisticsOrg.getUserAccountDirectory().createUserAccount("log", "123", logisticsManager, new LogisticsRole());
 
         // Step 6: Create Workshops for NGOs, Corporate, and Training Institutes
         try {

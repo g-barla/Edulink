@@ -8,13 +8,19 @@ import Business.EcoSystem;
 import Business.Enterprise.Enterprise;
 import Business.Organization.Organization;
 import Business.UserAccount.UserAccount;
+import ui.CorporateRole.CorporateSponsorWorkAreaJPanel;
+import ui.DonorRole.DonorDashboardJPanel;
+
 import javax.swing.JPanel;
+import java.awt.CardLayout;
 
 public class CorporateRole extends Role {
 
     @Override
     public void performDuties() {
         System.out.println("Corporate role handles sponsorships, partnerships, and outreach activities.");
+        
+    
     }
 
     @Override
@@ -22,8 +28,14 @@ public class CorporateRole extends Role {
         return "CorporateRole";
     }
     
+
+    @Override
     public JPanel createWorkArea(JPanel userProcessContainer, UserAccount account, Organization organization, Enterprise enterprise, EcoSystem business) {
-        throw new UnsupportedOperationException("Not supported yet."); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/GeneratedMethodBody
+
+        CorporateSponsorWorkAreaJPanel CorporateSponsorWorkAreaJPanel = new CorporateSponsorWorkAreaJPanel(business, account);
+        //FundRequestsScreenJPanel FundRequestsScreenJPanel = new FundRequestsScreenJPanel(userProcessContainer, business, account);
+        userProcessContainer.add("CorporateSponsorWorkAreaJPanel", CorporateSponsorWorkAreaJPanel);
+        return CorporateSponsorWorkAreaJPanel;
     }
 }
 

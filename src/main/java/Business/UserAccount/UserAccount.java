@@ -21,6 +21,7 @@ public class UserAccount {
     private int age;
     private String email;
     private String parentEmail;
+    private UserAccount assignedAdvisor;
     
 
     // Default constructor
@@ -135,11 +136,27 @@ public class UserAccount {
     public void setParentEmail(String parentEmail) {
         this.parentEmail = parentEmail;
     }
-    
-    
+
+    public boolean isTeacher() {
+        return this.role instanceof Business.Role.TeacherRole;
+    }
+
+    public UserAccount getAssignedAdvisor() {
+        return assignedAdvisor;
+    }
+
+    public void setAssignedAdvisor(UserAccount assignedAdvisor) {
+        this.assignedAdvisor = assignedAdvisor;
+    }
 
     @Override
-    public String toString() {
-        return username;
+public String toString() {
+    if (this.getEmployee() != null) {
+        return this.getEmployee().getName(); // If Employee exists, return the name
+    } else {
+        return this.name != null ? this.name : this.username; // Fallback to `name` or `username`
     }
+}
+
+
 }

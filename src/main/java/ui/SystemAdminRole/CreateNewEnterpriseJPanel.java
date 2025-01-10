@@ -82,6 +82,7 @@ public class CreateNewEnterpriseJPanel extends javax.swing.JPanel {
         jLabel2 = new javax.swing.JLabel();
         nameJTextField = new javax.swing.JTextField();
         submitJButton = new javax.swing.JButton();
+        deleteJButton1 = new javax.swing.JButton();
 
         jPanel1.setBackground(new java.awt.Color(237, 252, 255));
 
@@ -191,6 +192,14 @@ public class CreateNewEnterpriseJPanel extends javax.swing.JPanel {
                 .addGap(31, 31, 31))
         );
 
+        deleteJButton1.setBackground(new java.awt.Color(200, 237, 255));
+        deleteJButton1.setText("Delete");
+        deleteJButton1.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                deleteJButton1ActionPerformed(evt);
+            }
+        });
+
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
         jPanel1Layout.setHorizontalGroup(
@@ -208,6 +217,10 @@ public class CreateNewEnterpriseJPanel extends javax.swing.JPanel {
                         .addContainerGap()
                         .addComponent(jLabel4, javax.swing.GroupLayout.PREFERRED_SIZE, 233, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addContainerGap(302, Short.MAX_VALUE))
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
+                .addGap(0, 0, Short.MAX_VALUE)
+                .addComponent(deleteJButton1)
+                .addGap(37, 37, 37))
         );
         jPanel1Layout.setVerticalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -216,7 +229,9 @@ public class CreateNewEnterpriseJPanel extends javax.swing.JPanel {
                 .addComponent(jLabel4)
                 .addGap(26, 26, 26)
                 .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 91, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(101, 101, 101)
+                .addGap(18, 18, 18)
+                .addComponent(deleteJButton1)
+                .addGap(60, 60, 60)
                 .addComponent(jLayeredPane1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 223, Short.MAX_VALUE)
                 .addComponent(backJButton)
@@ -269,9 +284,56 @@ public class CreateNewEnterpriseJPanel extends javax.swing.JPanel {
         layout.previous(userProcessContainer);
     }//GEN-LAST:event_backJButtonActionPerformed
 
+    private void deleteJButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_deleteJButton1ActionPerformed
+        // TODO add your handling code here:
+         // Get the selected row index
+    int selectedRow = enterpriseJTable.getSelectedRow();
+
+    // Check if a row is selected
+    if (selectedRow < 0) {
+        JOptionPane.showMessageDialog(this, "Please select a row to delete!", "Warning", JOptionPane.WARNING_MESSAGE);
+        return;
+    }
+
+    // Get the enterprise name and network from the selected row
+    String enterpriseName = (String) enterpriseJTable.getValueAt(selectedRow, 0);
+    String networkName = (String) enterpriseJTable.getValueAt(selectedRow, 1);
+
+    // Find the corresponding network and enterprise
+    Network selectedNetwork = null;
+    for (Network network : ecosystem.getNetworkList()) {
+        if (network.getName().equals(networkName)) {
+            selectedNetwork = network;
+            break;
+        }
+    }
+
+    if (selectedNetwork != null) {
+        Enterprise toDelete = null;
+        for (Enterprise enterprise : selectedNetwork.getEnterpriseDirectory().getEnterpriseList()) {
+            if (enterprise.getName().equals(enterpriseName)) {
+                toDelete = enterprise;
+                break;
+            }
+        }
+
+        if (toDelete != null) {
+            // Remove the enterprise from the directory
+            selectedNetwork.getEnterpriseDirectory().getEnterpriseList().remove(toDelete);
+            JOptionPane.showMessageDialog(this, "Enterprise deleted successfully!", "Success", JOptionPane.INFORMATION_MESSAGE);
+            populateTable(); // Refresh the table
+        } else {
+            JOptionPane.showMessageDialog(this, "Failed to find the selected enterprise!", "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    } else {
+        JOptionPane.showMessageDialog(this, "Failed to find the selected network!", "Error", JOptionPane.ERROR_MESSAGE);
+    }
+    }//GEN-LAST:event_deleteJButton1ActionPerformed
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton backJButton;
+    private javax.swing.JButton deleteJButton1;
     private javax.swing.JTable enterpriseJTable;
     private javax.swing.JComboBox enterpriseTypeJComboBox;
     private javax.swing.JLabel jLabel1;

@@ -4,18 +4,77 @@
  */
 package ui.TeacherRole;
 
+import Business.EcoSystem;
+import Business.Role.TeacherRole;
+import Business.UserAccount.UserAccount;
+import Business.WorkQueue.AppointmentRequest;
+import Business.WorkQueue.WorkQueue;
+import Business.WorkQueue.WorkRequest;
+
+import javax.swing.table.DefaultTableModel;
+
 /**
  *
  * @author geetika
  */
 public class TeacherWorkAreaJPanel extends javax.swing.JPanel {
 
-    /**
-     * Creates new form TeacherWorkAreaJPanel
-     */
-    public TeacherWorkAreaJPanel() {
-        initComponents();
+    private UserAccount currentTeacher;
+
+public TeacherWorkAreaJPanel(UserAccount currentTeacher) {
+    initComponents();
+    this.currentTeacher = currentTeacher;
+
+    // Ensure the role is a teacher
+    if (!(currentTeacher.getRole() instanceof TeacherRole)) {
+        throw new IllegalArgumentException("User is not a teacher");
     }
+
+    populateAppointmentRequestsTable();
+}
+
+    private void populateAppointmentRequestsTable() {
+    DefaultTableModel model = (DefaultTableModel) jTable1.getModel();
+    model.setRowCount(0); // Clear existing rows
+
+    // Get the global WorkQueue
+    WorkQueue workQueue = EcoSystem.getInstance().getWorkQueue();
+
+    // Filter requests for the logged-in teacher
+    for (WorkRequest request : workQueue.getWorkRequestList()) {
+        if (request instanceof AppointmentRequest) {
+            AppointmentRequest appointmentRequest = (AppointmentRequest) request;
+            if (appointmentRequest.getTeacher().equals(currentTeacher)) {
+                Object[] row = new Object[4];
+                row[0] = appointmentRequest.getId(); // Request ID
+                row[1] = appointmentRequest.getStudent().getEmployee().getName(); // Student Name
+                row[2] = appointmentRequest.getRequestDate(); // Request Date
+                row[3] = appointmentRequest.getStatus(); // Status
+                model.addRow(row);
+            }
+        }
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -26,19 +85,50 @@ public class TeacherWorkAreaJPanel extends javax.swing.JPanel {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        jLabel1 = new javax.swing.JLabel();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        jTable1 = new javax.swing.JTable();
+
+        jLabel1.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        jLabel1.setText("Teacher Sessions ");
+
+        jTable1.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null},
+                {null, null, null, null}
+            },
+            new String [] {
+                "Request ID", "Student Name", "Request Date", "Status"
+            }
+        ));
+        jScrollPane1.setViewportView(jTable1);
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(this);
         this.setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 400, Short.MAX_VALUE)
+            .addComponent(jLabel1, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                .addContainerGap(123, Short.MAX_VALUE)
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(110, 110, 110))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 300, Short.MAX_VALUE)
+            .addGroup(layout.createSequentialGroup()
+                .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 52, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(0, 76, Short.MAX_VALUE))
         );
     }// </editor-fold>//GEN-END:initComponents
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JLabel jLabel1;
+    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JTable jTable1;
     // End of variables declaration//GEN-END:variables
 }

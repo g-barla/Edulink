@@ -16,6 +16,8 @@ public class WorkRequest {
     private static List<WorkRequest> workRequestList = new ArrayList<>();
     private String location;
     private String description;
+    private UserAccount sender;
+    private UserAccount receiver;
 
 
     // Constructor to initialize the request with message, type, and additional info
@@ -112,6 +114,21 @@ public class WorkRequest {
         return null;
     }
     
+    public UserAccount getSender() {
+        return sender;
+    }
+
+    public void setSender(UserAccount sender) {
+        this.sender = sender;
+    }
+
+    public UserAccount getReceiver() {
+        return receiver;
+    }
+
+    public void setReceiver(UserAccount receiver) {
+        this.receiver = receiver;
+    }
     
 
 

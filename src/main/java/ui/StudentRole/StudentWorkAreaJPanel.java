@@ -97,6 +97,11 @@ public class StudentWorkAreaJPanel extends javax.swing.JPanel {
         jButton4.setBackground(new java.awt.Color(239, 203, 227));
         jButton4.setFont(new java.awt.Font("Sathu", 0, 14)); // NOI18N
         jButton4.setText("Upcoming Classes");
+        jButton4.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton4ActionPerformed(evt);
+            }
+        });
 
         javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
         jPanel2.setLayout(jPanel2Layout);
@@ -176,6 +181,13 @@ public class StudentWorkAreaJPanel extends javax.swing.JPanel {
         CardLayout layout = (CardLayout) userProcessContainer.getLayout();
         layout.next(userProcessContainer);
     }//GEN-LAST:event_jButton3ActionPerformed
+
+    private void jButton4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton4ActionPerformed
+        UpcomingClassesJPanel UpcomingClassesJPanel = new UpcomingClassesJPanel(userProcessContainer, account);
+        userProcessContainer.add("UpcomingClassesJPanel", UpcomingClassesJPanel);
+        CardLayout layout = (CardLayout) userProcessContainer.getLayout();
+        layout.next(userProcessContainer);// TODO add your handling code here:
+    }//GEN-LAST:event_jButton4ActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
