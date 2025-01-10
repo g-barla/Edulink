@@ -19,6 +19,18 @@ import java.awt.CardLayout;
 import java.util.List;
 import java.util.Map;
 import java.util.HashMap;
+import javax.swing.*;
+import java.awt.*;
+import java.awt.image.BufferedImage;
+import java.awt.print.*;
+import java.io.File;
+import javax.imageio.ImageIO;
+
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.File;
+import java.io.IOException;
+
 
 /**
  *
@@ -166,41 +178,77 @@ public class DonorDashboardJPanel extends javax.swing.JPanel {
 
     private void downloadImpactBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_downloadImpactBtnActionPerformed
         try {
-        generateImpactReport();
-        JOptionPane.showMessageDialog(this, "Impact Report Downloaded Successfully", "Success", JOptionPane.INFORMATION_MESSAGE);
-    } catch (IOException e) {
-        JOptionPane.showMessageDialog(this, "Failed to Download Impact Report", "Error", JOptionPane.ERROR_MESSAGE);
+        // Generate the printable file
+        String filePath = System.getProperty("user.home") + File.separator + "DonorImpactReport.txt";
+        generateImpactReport(filePath);
+
+        JOptionPane.showMessageDialog(this, "Impact Report saved successfully at: " + filePath, "Success", JOptionPane.INFORMATION_MESSAGE);
+    } catch (Exception e) {
+        JOptionPane.showMessageDialog(this, "Failed to save Impact Report: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+        e.printStackTrace();
     }
     }//GEN-LAST:event_downloadImpactBtnActionPerformed
+  private void generateImpactReport(String filePath) throws IOException {
+    // Prepare the text report file
+    File file = new File(filePath);
+    try (FileWriter writer = new FileWriter(file)) {
+        // Write the header
+        writer.write("Donor Impact Report\n");
+        writer.write("Generated on: " + java.time.LocalDateTime.now() + "\n");
+        writer.write("===========================================\n\n");
 
-    private void generateImpactReport() throws IOException {
+        // Write the pie chart data
+        writer.write("Donor Impact Pie Chart Data:\n");
+        Map<String, Double> statusContribution = getPieChartData();
+        for (Map.Entry<String, Double> entry : statusContribution.entrySet()) {
+            writer.write(entry.getKey() + ": $" + entry.getValue() + "\n");
+        }
+
+        writer.write("\n");
+
+        // Write the fund request table
+        writer.write("Fund Requests:\n");
+        writer.write(String.format("%-15s %-15s %-15s %-15s %-15s %-15s\n",
+                "Request ID", "Request Type", "Beneficiary Name", "Amount Needed", "Amount Funded", "Status"));
+
+        List<WorkRequest> workRequests = business.getWorkQueue().getWorkRequestList();
+        for (WorkRequest request : workRequests) {
+            if (request instanceof FundRequest) {
+                FundRequest fundRequest = (FundRequest) request;
+                writer.write(String.format("%-15d %-15s %-15s %-15.2f %-15.2f %-15s\n",
+                        fundRequest.getId(),
+                        fundRequest.getType(),
+                        fundRequest.getRequester().getEmployee().getName(),
+                        fundRequest.getPrice(),
+                        fundRequest.getAmountFunded(),
+                        fundRequest.getStatus()));
+            }
+        }
+
+        writer.write("\nReport generated successfully.\n");
+    }
+}
+private Map<String, Double> getPieChartData() {
+    Map<String, Double> statusContribution = new HashMap<>();
     List<WorkRequest> workRequests = business.getWorkQueue().getWorkRequestList();
-    FileWriter writer = new FileWriter("DonorImpactReport.csv");
-    writer.write("Request ID,Category,Amount Funded,Status\n");
 
     for (WorkRequest request : workRequests) {
         if (request instanceof FundRequest) {
             FundRequest fundRequest = (FundRequest) request;
-            if (fundRequest.getDonor() == account) {
-                writer.write(String.format("%d,%s,%.2f,%s\n",
-                    fundRequest.getId(), "General",
-                    fundRequest.getAmountFunded(), fundRequest.getStatus()));
-            }
+            String status = fundRequest.getStatus();
+            double amountFunded = fundRequest.getAmountFunded();
+            statusContribution.put(status, statusContribution.getOrDefault(status, 0.0) + amountFunded);
         }
     }
-    writer.close();
-}
-    // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JLabel donorNameLabel;
-    private javax.swing.JButton downloadImpactBtn;
-    private javax.swing.JFrame jFrame1;
-    private javax.swing.JFrame jFrame2;
-    private javax.swing.JLabel jLabel4;
-    private javax.swing.JPanel jPanel1;
-    private javax.swing.JButton viewFundRequestbtn;
-    // End of variables declaration//GEN-END:variables
 
-    public void populateDashboard() {
+    if (statusContribution.isEmpty()) {
+        statusContribution.put("No Data Available", 1.0); // Add placeholder data
+    }
+
+    return statusContribution;
+}
+
+public void populateDashboard() {
         donorNameLabel.setText("Welcome, " + account.getEmployee().getName());
         populatePieChart();
     }
@@ -258,5 +306,16 @@ private Color[] generateColorArray(int size) {
 }
 
 
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JLabel donorNameLabel;
+    private javax.swing.JButton downloadImpactBtn;
+    private javax.swing.JFrame jFrame1;
+    private javax.swing.JFrame jFrame2;
+    private javax.swing.JLabel jLabel4;
+    private javax.swing.JPanel jPanel1;
+    private javax.swing.JButton viewFundRequestbtn;
+    // End of variables declaration//GEN-END:variables
+
+    
 
 }
